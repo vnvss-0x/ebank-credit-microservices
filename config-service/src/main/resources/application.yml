@@ -1,0 +1,23 @@
+server:
+  port: 9088
+  address: ${EBANK_BIND_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: config-service
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: ${CONFIG_REPO_LOCATION:file:./config-repo/,file:../config-repo/}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:9061/eureka/}
+  instance:
+    hostname: ${EBANK_SERVICE_HOST:localhost}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15

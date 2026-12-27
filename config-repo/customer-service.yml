@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${CUSTOMER_DB_URL:jdbc:postgresql://localhost:5434/customer_db}
+    username: ${DB_USER:ebank}
+    password: ${DB_PASSWORD}
+
+customer:
+  demo-seed-enabled: ${DEMO_SEED_ENABLED:true}

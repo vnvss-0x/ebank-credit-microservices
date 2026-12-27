@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: ${CREDIT_DB_URL:jdbc:postgresql://localhost:5434/credit_db}
+    username: ${DB_USER:ebank}
+    password: ${DB_PASSWORD}
+  kafka:
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        delivery.timeout.ms: 15000
+        request.timeout.ms: 10000
+  ai:
+    mcp:
+      server:
+        name: ebank-credit
+        version: 1.0.0
+        protocol: STATELESS
+        type: SYNC
+
+telegram:
+  bot-username: ${TELEGRAM_BOT_USERNAME:}

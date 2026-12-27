@@ -60,7 +60,7 @@ services:
       - "127.0.0.1:8190:8080"
     volumes:
       - keycloak-data:/opt/keycloak/data
-      - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
+      - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm-realm.json:ro
     healthcheck:
       test:
         - CMD-SHELL

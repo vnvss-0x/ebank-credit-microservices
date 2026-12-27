@@ -1,0 +1,39 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9094}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_URL:http://localhost:8190}/realms/ebank-realm
+          jwk-set-uri: ${KEYCLOAK_INTERNAL_URL:${KEYCLOAK_URL:http://localhost:8190}}/realms/ebank-realm/protocol/openid-connect/certs
+          audiences: ebank-api
+
+credit:
+  topic: ${CREDIT_EVENT_TOPIC:credit-events}
+  min-amount: 1000
+  max-amount: 500000
+  min-duration: 6
+  max-duration: 84
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:9061/eureka/}
+  instance:
+    hostname: ${EBANK_SERVICE_HOST:localhost}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

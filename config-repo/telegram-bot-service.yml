@@ -1,0 +1,11 @@
+telegram:
+  api-url: ${TELEGRAM_API_URL:https://api.telegram.org}
+  bot-token: ${TELEGRAM_BOT_TOKEN:}
+
+mcp:
+  credit-service-url: ${CREDIT_SERVICE_URL:http://localhost:9083}
+
+keycloak:
+  token-uri: ${KEYCLOAK_INTERNAL_URL:${KEYCLOAK_URL:http://localhost:8190}}/realms/ebank-realm/protocol/openid-connect/token
+  client-id: telegram-bot
+  client-secret: ${TELEGRAM_BOT_CLIENT_SECRET}
