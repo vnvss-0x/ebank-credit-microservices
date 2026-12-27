@@ -1,0 +1,141 @@
+{
+  "realm": "ebank-realm",
+  "displayName": "E-Bank Credit",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT"
+      },
+      {
+        "name": "ADVISOR"
+      },
+      {
+        "name": "TELEGRAM_BOT"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-front",
+      "name": "E-Bank Angular",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "ebank API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ebank-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "telegram-bot",
+      "name": "E-Bank Telegram",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TELEGRAM_BOT_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "ebank API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ebank-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "57c3561a-cb6a-4a90-b68e-14355ab80dc1",
+      "username": "${DEMO_CLIENT_USERNAME}",
+      "firstName": "Meryem",
+      "lastName": "Amrani",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_CLIENT_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "6ae74969-78e2-44ec-aeb9-ad105bd7a232",
+      "username": "${DEMO_SECOND_CLIENT_USERNAME}",
+      "firstName": "Ilyas",
+      "lastName": "Bennani",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_SECOND_CLIENT_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "e108d0cd-719c-48ff-8bf7-68bb8f404848",
+      "username": "${DEMO_ADVISOR_USERNAME}",
+      "firstName": "Nour",
+      "lastName": "Karim",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "ADVISOR"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_ADVISOR_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-telegram-bot",
+      "enabled": true,
+      "serviceAccountClientId": "telegram-bot",
+      "realmRoles": [
+        "TELEGRAM_BOT"
+      ]
+    }
+  ]
+}

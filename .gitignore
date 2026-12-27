@@ -1,0 +1,14 @@
+/temp-ref/
+/.run-local/
+.env
+.env.*
+!.env.example
+target/
+node_modules/
+dist/
+.angular/
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
