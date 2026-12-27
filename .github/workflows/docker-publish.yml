@@ -1,0 +1,20 @@
+name: Docker Compose Validation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate Compose and Keycloak realm
+        run: |
+          docker compose config --no-interpolate --quiet
+          jq -e '.realm == "ebank-realm" and .enabled' keycloak/ebank-realm.json > /dev/null
