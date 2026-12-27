@@ -1,12 +1,12 @@
 server:
-  port: 9081
+  port: 19081
   address: ${EBANK_BIND_ADDRESS:127.0.0.1}
 
 spring:
   application:
     name: customer-service
   config:
-    import: configserver:${CONFIG_SERVER_URL:http://localhost:9088}
+    import: configserver:${CONFIG_SERVER_URL:http://localhost:19088}
   cloud:
     config:
       fail-fast: true

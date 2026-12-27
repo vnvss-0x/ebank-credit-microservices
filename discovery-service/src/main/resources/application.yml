@@ -1,5 +1,5 @@
 server:
-  port: 9061
+  port: 19061
   address: ${EBANK_BIND_ADDRESS:127.0.0.1}
 
 spring:

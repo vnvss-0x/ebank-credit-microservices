@@ -3,7 +3,7 @@ telegram:
   bot-token: ${TELEGRAM_BOT_TOKEN:}
 
 mcp:
-  credit-service-url: ${CREDIT_SERVICE_URL:http://localhost:9083}
+  credit-service-url: ${CREDIT_SERVICE_URL:http://localhost:19083}
 
 keycloak:
   token-uri: ${KEYCLOAK_INTERNAL_URL:${KEYCLOAK_URL:http://localhost:8190}}/realms/ebank-realm/protocol/openid-connect/token

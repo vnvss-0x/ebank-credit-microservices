@@ -1,5 +1,5 @@
 server:
-  port: 9088
+  port: 19088
   address: ${EBANK_BIND_ADDRESS:127.0.0.1}
 
 spring:
@@ -16,7 +16,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:9061/eureka/}
+      defaultZone: ${EUREKA_URL:http://localhost:19061/eureka/}
   instance:
     hostname: ${EBANK_SERVICE_HOST:localhost}
     lease-renewal-interval-in-seconds: 5
