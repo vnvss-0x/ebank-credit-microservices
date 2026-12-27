@@ -1,0 +1,5 @@
+{
+  "keycloakUrl": "http://localhost:8190",
+  "realm": "ebank-realm",
+  "clientId": "ebank-front"
+}

@@ -1,0 +1,97 @@
+<nav class="tabs">
+  <button [class.on]="tab() === 'dashboard'" (click)="show('dashboard')">Tableau de bord</button>
+  <button [class.on]="tab() === 'audit'" (click)="show('audit')">Journal d’audit</button>
+</nav>
+
+@if (tab() === 'dashboard') {
+  <section class="period">
+    <h1>Demandes de crédit</h1>
+    <div class="chips" role="group" aria-label="Période de dépôt">
+      @for (p of periods; track p.days) { <button [class.on]="days() === p.days" (click)="setDays(p.days)">{{ p.label }}</button> }
+      <label>Déposées du <input type="date" [ngModel]="from" (ngModelChange)="customPeriod('from', $event)"></label>
+      <label>au <input type="date" [ngModel]="to" (ngModelChange)="customPeriod('to', $event)"></label>
+    </div>
+  </section>
+
+  <section class="summary">
+    <div class="segments" role="group" aria-label="Filtrer par statut">
+      @for (s of segments(); track s.status) {
+        <button class="{{ s.status }}" [style.flex-grow]="s.count + 1" [attr.aria-pressed]="status() === s.status"
+                [class.dim]="status() && status() !== s.status" (click)="toggle(s.status)">
+          <b class="num">{{ s.count }}</b> {{ s.label }}
+        </button>
+      }
+    </div>
+    <p class="delay"><span class="muted">Délai moyen de décision</span><b>{{ delay(stats()?.averageDecisionSeconds) }}</b></p>
+  </section>
+
+  <div class="tools">
+    <input type="search" placeholder="Chercher une référence ou un client" aria-label="Chercher" [ngModel]="search()" (ngModelChange)="search.set($event)">
+    @if (status()) { <button class="link" (click)="status.set(null)">Voir tous les statuts</button> }
+  </div>
+
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Référence</th><th>Client</th><th>Dépôt</th><th>Canal</th><th class="r">Montant</th><th class="r">Durée</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        @for (r of visible(); track r.reference) {
+          <tr [class.current]="selected()?.reference === r.reference">
+            <td class="num">{{ r.reference }}</td>
+            <td>{{ r.clientName }}</td>
+            <td class="num">{{ r.createdAt | date: 'd MMM, HH:mm' }}</td>
+            <td>{{ CHANNEL_LABEL[r.channel] }}</td>
+            <td class="r num"><b>{{ r.amount | number }} DH</b></td>
+            <td class="r num">{{ r.durationMonths }} mois</td>
+            <td><span class="status {{ r.status }}">{{ STATUS_LABEL[r.status] }}</span></td>
+            <td class="r"><button class="link" (click)="open(r)">{{ r.status === 'PENDING' ? 'Traiter' : 'Ouvrir' }}</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="muted none">Aucune demande ne correspond à ces filtres.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (tab() === 'audit') {
+  <h1>Journal d’audit</h1>
+  <p class="muted lead">Chaque dépôt et chaque décision, conservés à partir des événements Kafka.</p>
+  <form class="lookup" (ngSubmit)="searchAudit()">
+    <label class="field">Référence de la demande <input name="ref" required [(ngModel)]="auditReference" placeholder="CR-…"></label>
+    <button class="btn primary" [disabled]="!auditReference.trim()">Afficher l’historique</button>
+  </form>
+  @if (history(); as h) {
+    @if (h.length) { <app-history [entries]="h" /> }
+    @else { <div class="empty"><h3>Aucun événement</h3><p>Vérifiez la référence.</p></div> }
+  }
+}
+
+@if (selected(); as s) {
+  <div class="veil" (click)="selected.set(null)"></div>
+  <aside class="drawer" role="dialog" aria-label="Dossier {{ s.reference }}">
+    <button class="link close" (click)="selected.set(null)">Fermer</button>
+    <p class="muted num">{{ s.reference }}</p>
+    <p class="big num">{{ s.amount | number }} DH</p>
+    <p>sur {{ s.durationMonths }} mois, pour <b>{{ s.clientName }}</b></p>
+    <p class="gap"><span class="status {{ s.status }}">{{ STATUS_LABEL[s.status] }}</span></p>
+
+    @if (s.status === 'PENDING') {
+      <h2>Décision</h2>
+      <label class="field">Motif transmis au client <textarea name="reason" rows="3" maxlength="500" [(ngModel)]="reason"></textarea></label>
+      <div class="chips suggest">
+        @for (m of reasons; track m) { <button (click)="reason = m">{{ m }}</button> }
+      </div>
+      <div class="actions">
+        <button class="btn primary" [disabled]="!reason.trim() || deciding()" (click)="decide(true)">Accepter</button>
+        <button class="btn refuse" [disabled]="!reason.trim() || deciding()" (click)="decide(false)">Refuser</button>
+      </div>
+    }
+
+    <h2>Historique</h2>
+    <app-history [entries]="selectedHistory()" />
+  </aside>
+}
+
+@if (flash(); as f) {
+  <div class="toast" role="status" [class.err]="!f.ok">{{ f.text }} <button (click)="flash.set(null)">Fermer</button></div>
+}

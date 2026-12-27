@@ -1,0 +1,126 @@
+<nav class="tabs">
+  <button [class.on]="tab() === 'credits'" (click)="show('credits')">Mes crédits</button>
+  <button [class.on]="tab() === 'notifications'" (click)="show('notifications')">Notifications @if (unread()) { <span class="count">{{ unread() }}</span> }</button>
+  <button [class.on]="tab() === 'telegram'" (click)="show('telegram')">Telegram</button>
+</nav>
+
+@if (tab() === 'credits') {
+  <section class="top">
+    <h1>Bonjour {{ firstName }}</h1>
+    <dl class="accounts">
+      @for (a of accounts(); track a.accountId) {
+        <div><dt>{{ a.type === 'CURRENT_ACCOUNT' ? 'Compte courant' : 'Compte épargne' }}</dt><dd class="num">{{ a.balance | number: '1.2-2' }} DH</dd></div>
+      }
+    </dl>
+  </section>
+
+  <div class="layout">
+    <section>
+      <h2>Mes demandes de crédit</h2>
+      @for (r of requests(); track r.reference) {
+        <article class="dossier">
+          <div class="head">
+            <p class="amount num">{{ r.amount | number }} DH <small>sur {{ r.durationMonths }} mois</small></p>
+            <span class="status {{ r.status }}">{{ STATUS_LABEL[r.status] }}</span>
+          </div>
+          <p class="ref">Référence {{ r.reference }}</p>
+          <app-dossier-track [request]="r" />
+          @if (r.reason) { <p class="reason">Motif du conseiller : {{ r.reason }}</p> }
+        </article>
+      } @empty {
+        <div class="empty"><h3>Aucune demande pour le moment</h3><p>Choisissez un montant et une durée pour déposer la première.</p></div>
+      }
+    </section>
+
+    <aside class="panel">
+      @switch (step()) {
+        @case ('form') {
+          <h2>Demander un crédit</h2>
+          <form #f="ngForm" (ngSubmit)="review()">
+            <label class="field">Montant en DH
+              <input class="num" name="amount" type="number" min="1000" max="500000" step="0.01" required [(ngModel)]="amount">
+            </label>
+            <input class="range" name="amountRange" type="range" min="1000" max="500000" step="1000" aria-label="Montant" [(ngModel)]="amount">
+            <div class="chips">
+              @for (a of amounts; track a) { <button type="button" [class.on]="amount === a" (click)="amount = a">{{ a | number }}</button> }
+            </div>
+            <label class="field second">Durée en mois
+              <input class="num" name="duration" type="number" min="6" max="84" step="1" required [(ngModel)]="duration">
+            </label>
+            <input class="range" name="durationRange" type="range" min="6" max="84" step="1" aria-label="Durée" [(ngModel)]="duration">
+            @if (f.invalid) { <p class="hint">De 1 000 à 500 000 DH, sur 6 à 84 mois.</p> }
+            <button class="btn primary wide" [disabled]="f.invalid">Vérifier la demande</button>
+          </form>
+        }
+        @case ('review') {
+          <h2>Vérifier avant de déposer</h2>
+          <p class="sum num">{{ draft()?.amount | number }} DH</p>
+          <p class="muted">à rembourser sur {{ draft()?.months }} mois</p>
+          <p class="note">Un conseiller étudiera la demande. Vous recevrez sa décision dans vos notifications.</p>
+          <button class="btn primary wide" [disabled]="sending()" (click)="confirm()">Déposer la demande</button>
+          <button class="btn wide" [disabled]="sending()" (click)="step.set('form')">Modifier</button>
+        }
+        @case ('done') {
+          <h2>Demande déposée</h2>
+          <p class="muted">Gardez cette référence :</p>
+          <p class="code" id="reference">{{ sent()!.reference }}</p>
+          <button class="btn wide" (click)="copy(sent()!.reference)">{{ copied() ? 'Référence copiée' : 'Copier la référence' }}</button>
+          <button class="btn wide" (click)="step.set('form')">Nouvelle demande</button>
+        }
+      }
+    </aside>
+  </div>
+}
+
+@if (tab() === 'notifications') {
+  <h1 class="solo">Notifications</h1>
+  @for (n of notifications(); track n.eventId) {
+    <article class="notif">
+      <time class="muted">{{ n.createdAt | date: 'd MMM yyyy, HH:mm' }}</time>
+      <p>{{ n.message }}</p>
+    </article>
+  } @empty {
+    <div class="empty"><h3>Aucune notification</h3><p>La décision du conseiller s’affichera ici.</p></div>
+  }
+}
+
+@if (tab() === 'telegram') {
+  <h1 class="solo">Déposer depuis Telegram</h1>
+  @if (link()?.linked) {
+    <div class="linked">
+      <span class="status ACCEPTED">Compte associé</span>
+      <p>Depuis le {{ link()!.linkedAt | date: 'd MMMM yyyy à HH:mm' }}. Envoyez <b>/credit</b> au chatbot pour déposer une demande.</p>
+      <button class="btn refuse" (click)="unlink()">Dissocier le compte</button>
+    </div>
+  } @else {
+    <ol class="steps">
+      <li>
+        <h3>Obtenir un code</h3>
+        @if (linkCode(); as c) {
+          <p class="code">/start {{ c.code }}</p>
+          <p class="muted">Valable une seule fois, jusqu’à {{ c.expiresAt | date: 'HH:mm' }}.</p>
+          <button class="btn" (click)="copy('/start ' + c.code)">{{ copied() ? 'Commande copiée' : 'Copier la commande' }}</button>
+          <button class="btn" (click)="newCode()">Générer un autre code</button>
+        } @else {
+          <p class="muted">Il relie votre compte Telegram à votre compte E-Bank.</p>
+          <button class="btn primary" (click)="newCode()">Obtenir un code</button>
+        }
+      </li>
+      <li [class.off]="!linkCode()">
+        <h3>L’envoyer au chatbot</h3>
+        <p class="muted">Collez la commande dans la conversation.</p>
+        @if (linkCode(); as c) { @if (c.botUsername) {
+          <a class="btn primary" [href]="'https://t.me/' + c.botUsername + '?start=' + c.code" target="_blank" rel="noopener">Ouvrir le chatbot</a>
+        } }
+      </li>
+      <li class="off">
+        <h3>Déposer une demande</h3>
+        <p class="muted">Envoyez /credit, répondez aux deux questions, puis confirmez.</p>
+      </li>
+    </ol>
+  }
+}
+
+@if (flash(); as f) {
+  <div class="toast" role="alert" [class.err]="!f.ok">{{ f.text }} <button (click)="flash.set(null)">Fermer</button></div>
+}

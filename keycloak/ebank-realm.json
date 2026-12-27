@@ -35,7 +35,8 @@
         "http://localhost:4200"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
       },
       "protocolMappers": [
         {
@@ -78,6 +79,7 @@
     {
       "id": "57c3561a-cb6a-4a90-b68e-14355ab80dc1",
       "username": "${DEMO_CLIENT_USERNAME}",
+      "email": "meryem@example.test",
       "firstName": "Meryem",
       "lastName": "Amrani",
       "enabled": true,
@@ -96,6 +98,7 @@
     {
       "id": "6ae74969-78e2-44ec-aeb9-ad105bd7a232",
       "username": "${DEMO_SECOND_CLIENT_USERNAME}",
+      "email": "ilyas@example.test",
       "firstName": "Ilyas",
       "lastName": "Bennani",
       "enabled": true,
@@ -114,6 +117,7 @@
     {
       "id": "e108d0cd-719c-48ff-8bf7-68bb8f404848",
       "username": "${DEMO_ADVISOR_USERNAME}",
+      "email": "nour@example.test",
       "firstName": "Nour",
       "lastName": "Karim",
       "enabled": true,
