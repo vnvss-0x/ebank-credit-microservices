@@ -26,6 +26,7 @@
     </properties>
 
     <modules>
+        <module>ebank-common</module>
     </modules>
 
     <dependencyManagement>
