@@ -24,14 +24,13 @@ import { CHANNEL_LABEL, CreditRequest, STATUS_LABEL } from './models';
     </ol>
   `,
   styles: `
-    ol { --c: var(--saffron); display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none; font-size: 14px; }
-    ol.ACCEPTED { --c: var(--mint); } ol.REJECTED { --c: var(--brick); }
-    li { position: relative; padding: 20px 12px 0 0; color: var(--muted); }
-    li::before { content: ''; position: absolute; top: 0; left: 0; width: 12px; height: 12px; border: 2px solid #b9bbd6; background: var(--paper); transform: rotate(45deg); }
-    li:first-child::after { content: ''; position: absolute; top: 5px; left: 20px; right: 8px; height: 2px; background: repeating-linear-gradient(90deg, #b9bbd6 0 6px, transparent 6px 12px); }
-    li.done::before { background: var(--c); border-color: var(--c); }
-    .ACCEPTED li:first-child::after, .REJECTED li:first-child::after { background: var(--c); }
-    b, span { display: block; } b { color: var(--ink); font-weight: 600; }
+    ol { --event: var(--brand); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; border-radius: 8px; overflow: hidden; background: var(--line); font-size: .83rem; }
+    ol.ACCEPTED { --event: var(--mint); } ol.REJECTED { --event: var(--brick); }
+    li { position: relative; padding: 10px 10px 10px 25px; background: #f2f7fd; color: var(--muted); }
+    li::before { content: ''; position: absolute; top: 15px; left: 10px; width: 8px; height: 8px; border: 1px solid #8aa2bd; border-radius: 50%; }
+    li.done::before { border-color: var(--event); background: var(--event); }
+    b, span { display: block; } b { color: var(--ink); font-weight: 700; }
+    @media (max-width: 420px) { ol { grid-template-columns: 1fr; } }
   `,
 })
 export class DossierTrack {

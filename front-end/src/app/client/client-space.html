@@ -1,126 +1,239 @@
-<nav class="tabs">
-  <button [class.on]="tab() === 'credits'" (click)="show('credits')">Mes crédits</button>
-  <button [class.on]="tab() === 'notifications'" (click)="show('notifications')">Notifications @if (unread()) { <span class="count">{{ unread() }}</span> }</button>
-  <button [class.on]="tab() === 'telegram'" (click)="show('telegram')">Telegram</button>
-</nav>
+<div class="container workspace">
+  <nav class="workspace-nav" aria-label="Navigation client">
+    <button matButton [attr.aria-pressed]="tab() === 'credits'" (click)="show('credits')">
+      <mat-icon fontSet="material-icons-outlined">space_dashboard</mat-icon>Mes crédits
+    </button>
+    <button matButton [attr.aria-pressed]="tab() === 'notifications'"
+            [attr.aria-label]="unread() ? 'Notifications, ' + unread() + ' non lues' : 'Notifications'"
+            (click)="show('notifications')">
+      <span class="notification-label">
+        <span class="notification-mark" aria-hidden="true" [matBadge]="unread()" [matBadgeHidden]="!unread()" matBadgeSize="small">
+          <mat-icon fontSet="material-icons-outlined">notifications</mat-icon>
+        </span>
+        Notifications
+      </span>
+    </button>
+    <button matButton [attr.aria-pressed]="tab() === 'telegram'" (click)="show('telegram')">
+      <mat-icon fontSet="material-icons-outlined">send</mat-icon>Telegram
+    </button>
+  </nav>
 
-@if (tab() === 'credits') {
-  <section class="top">
-    <h1>Bonjour {{ firstName }}</h1>
-    <dl class="accounts">
-      @for (a of accounts(); track a.accountId) {
-        <div><dt>{{ a.type === 'CURRENT_ACCOUNT' ? 'Compte courant' : 'Compte épargne' }}</dt><dd class="num">{{ a.balance | number: '1.2-2' }} DH</dd></div>
-      }
-    </dl>
-  </section>
-
-  <div class="layout">
-    <section>
-      <h2>Mes demandes de crédit</h2>
-      @for (r of requests(); track r.reference) {
-        <article class="dossier">
-          <div class="head">
-            <p class="amount num">{{ r.amount | number }} DH <small>sur {{ r.durationMonths }} mois</small></p>
-            <span class="status {{ r.status }}">{{ STATUS_LABEL[r.status] }}</span>
-          </div>
-          <p class="ref">Référence {{ r.reference }}</p>
-          <app-dossier-track [request]="r" />
-          @if (r.reason) { <p class="reason">Motif du conseiller : {{ r.reason }}</p> }
-        </article>
-      } @empty {
-        <div class="empty"><h3>Aucune demande pour le moment</h3><p>Choisissez un montant et une durée pour déposer la première.</p></div>
+  @if (tab() === 'credits') {
+    <section class="overview" aria-label="Aperçu des comptes">
+      <h1>Bonjour {{ firstName }}</h1>
+      @if (accounts().length) {
+        <dl class="account-list">
+          @for (account of accounts(); track account.accountId) {
+            <div class="account">
+              <mat-icon fontSet="material-icons-outlined">{{ account.type === 'CURRENT_ACCOUNT' ? 'account_balance_wallet' : 'savings' }}</mat-icon>
+              <div>
+                <dt>{{ account.type === 'CURRENT_ACCOUNT' ? 'Compte courant' : 'Compte épargne' }}</dt>
+                <dd class="num">{{ account.balance | number: '1.2-2' }} <span>DH</span></dd>
+              </div>
+            </div>
+          }
+        </dl>
       }
     </section>
 
-    <aside class="panel">
-      @switch (step()) {
-        @case ('form') {
-          <h2>Demander un crédit</h2>
-          <form #f="ngForm" (ngSubmit)="review()">
-            <label class="field">Montant en DH
-              <input class="num" name="amount" type="number" min="1000" max="500000" step="0.01" required [(ngModel)]="amount">
-            </label>
-            <input class="range" name="amountRange" type="range" min="1000" max="500000" step="1000" aria-label="Montant" [(ngModel)]="amount">
-            <div class="chips">
-              @for (a of amounts; track a) { <button type="button" [class.on]="amount === a" (click)="amount = a">{{ a | number }}</button> }
+    <section class="credit-workbench" aria-labelledby="credit-title">
+      <div class="credit-banner">
+        <span class="banner-icon"><mat-icon fontSet="material-icons-outlined">request_quote</mat-icon></span>
+        <h2 id="credit-title">Demander un crédit</h2>
+        <p>Choisissez le montant et la durée de remboursement.</p>
+      </div>
+      <div class="credit-stage">
+        <div class="workflow-progress">
+          <p class="sr-only" aria-live="polite">
+            {{ step() === 'form' ? 'Étape 1 sur 3, montant et durée' : step() === 'review' ? 'Étape 2 sur 3, vérification' : 'Étape 3 sur 3, référence attribuée' }}
+          </p>
+          <mat-stepper class="credit-stepper" inert aria-hidden="true" animationDuration="0ms"
+                       [selectedIndex]="step() === 'form' ? 0 : step() === 'review' ? 1 : 2">
+            <ng-template matStepperIcon="edit"><mat-icon fontSet="material-icons-outlined">check</mat-icon></ng-template>
+            <ng-template matStepperIcon="done"><mat-icon fontSet="material-icons-outlined">check</mat-icon></ng-template>
+            <mat-step label="Montant" [completed]="step() !== 'form'"></mat-step>
+            <mat-step label="Vérification" [completed]="step() === 'done'"></mat-step>
+            <mat-step label="Référence"></mat-step>
+          </mat-stepper>
+        </div>
+        @switch (step()) {
+          @case ('form') {
+            <form #f="ngForm" (ngSubmit)="review()">
+              <div class="form-grid">
+                <div>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Montant en DH</mat-label>
+                    <input matInput class="num" name="amount" type="number" min="1000" max="500000" step="0.01" required [(ngModel)]="amount">
+                  </mat-form-field>
+                  <input class="range" name="amountRange" type="range" min="1000" max="500000" step="1000" aria-label="Ajuster le montant" [(ngModel)]="amount">
+                </div>
+                <div>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Durée en mois</mat-label>
+                    <input matInput class="num" name="duration" type="number" min="6" max="84" step="1" required [(ngModel)]="duration">
+                  </mat-form-field>
+                  <input class="range" name="durationRange" type="range" min="6" max="84" step="1" aria-label="Ajuster la durée" [(ngModel)]="duration">
+                </div>
+              </div>
+              <div class="presets" aria-label="Montants suggérés">
+                @for (value of amounts; track value) {
+                  <button matButton="outlined" type="button" [attr.aria-pressed]="amount === value" (click)="amount = value">{{ value | number }} DH</button>
+                }
+              </div>
+              @if (f.invalid) { <p class="form-hint">Saisissez entre 1 000 et 500 000 DH et une durée de 6 à 84 mois.</p> }
+              <div class="form-actions">
+                <button matButton="filled" [disabled]="f.invalid">
+                  <mat-icon iconPositionEnd fontSet="material-icons-outlined">east</mat-icon>Vérifier la demande
+                </button>
+              </div>
+            </form>
+          }
+          @case ('review') {
+            <div class="review">
+              <h3>Vérifier avant de déposer</h3>
+              <dl class="review-values">
+                <div><dt>Montant demandé</dt><dd class="num">{{ draft()?.amount | number }} DH</dd></div>
+                <div><dt>Durée</dt><dd class="num">{{ draft()?.months }} mois</dd></div>
+              </dl>
+              <p class="muted">Vous recevrez la décision du conseiller dans vos notifications.</p>
+              @if (sending()) {
+                <mat-progress-bar mode="indeterminate" aria-label="Envoi de la demande" />
+              }
+              <div class="form-actions">
+                <button matButton [disabled]="sending()" (click)="step.set('form')">Modifier</button>
+                <button matButton="filled" [disabled]="sending()" (click)="confirm()">Déposer la demande</button>
+              </div>
             </div>
-            <label class="field second">Durée en mois
-              <input class="num" name="duration" type="number" min="6" max="84" step="1" required [(ngModel)]="duration">
-            </label>
-            <input class="range" name="durationRange" type="range" min="6" max="84" step="1" aria-label="Durée" [(ngModel)]="duration">
-            @if (f.invalid) { <p class="hint">De 1 000 à 500 000 DH, sur 6 à 84 mois.</p> }
-            <button class="btn primary wide" [disabled]="f.invalid">Vérifier la demande</button>
-          </form>
+          }
+          @case ('done') {
+            <div class="review">
+              <h3><mat-icon fontSet="material-icons-outlined">check_circle</mat-icon>Demande déposée</h3>
+              <p class="muted">Utilisez cette référence pour suivre votre dossier.</p>
+              <p class="reference-box code" id="reference">{{ sent()!.reference }}</p>
+              <div class="form-actions">
+                <button matButton="outlined" (click)="copy(sent()!.reference)"><mat-icon fontSet="material-icons-outlined">content_copy</mat-icon>{{ copied() ? 'Référence copiée' : 'Copier la référence' }}</button>
+                <button matButton="filled" (click)="step.set('form')">Nouvelle demande</button>
+              </div>
+            </div>
+          }
         }
-        @case ('review') {
-          <h2>Vérifier avant de déposer</h2>
-          <p class="sum num">{{ draft()?.amount | number }} DH</p>
-          <p class="muted">à rembourser sur {{ draft()?.months }} mois</p>
-          <p class="note">Un conseiller étudiera la demande. Vous recevrez sa décision dans vos notifications.</p>
-          <button class="btn primary wide" [disabled]="sending()" (click)="confirm()">Déposer la demande</button>
-          <button class="btn wide" [disabled]="sending()" (click)="step.set('form')">Modifier</button>
-        }
-        @case ('done') {
-          <h2>Demande déposée</h2>
-          <p class="muted">Gardez cette référence :</p>
-          <p class="code" id="reference">{{ sent()!.reference }}</p>
-          <button class="btn wide" (click)="copy(sent()!.reference)">{{ copied() ? 'Référence copiée' : 'Copier la référence' }}</button>
-          <button class="btn wide" (click)="step.set('form')">Nouvelle demande</button>
-        }
+      </div>
+    </section>
+
+    <section class="request-section" aria-labelledby="client-ledger-title">
+      <div class="section-heading"><h2 id="client-ledger-title">Mes demandes de crédit</h2></div>
+      @if (requests().length) {
+        <mat-accordion class="request-accordion">
+          @for (request of requests(); track request.reference; let first = $first) {
+            <article class="dossier">
+              <mat-expansion-panel [expanded]="first">
+                <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto">
+                  <mat-panel-title>
+                    <span class="request-amount num">{{ request.amount | number }} DH</span>
+                    <span class="request-length">{{ request.durationMonths }} mois</span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    <span class="channel" [attr.data-channel]="request.channel">
+                      <mat-icon fontSet="material-icons-outlined">{{ request.channel === 'TELEGRAM' ? 'send' : 'language' }}</mat-icon>
+                      {{ request.channel === 'TELEGRAM' ? 'Telegram' : 'Angular' }}
+                    </span>
+                    <span class="status {{ request.status }}">{{ STATUS_LABEL[request.status] }}</span>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <p class="request-ref">Référence <span class="code">{{ request.reference }}</span></p>
+                <app-dossier-track [request]="request" />
+                @if (request.reason) { <p class="reason">Motif du conseiller <strong>{{ request.reason }}</strong></p> }
+              </mat-expansion-panel>
+            </article>
+          }
+        </mat-accordion>
+      } @else {
+        <div class="empty-state surface">
+          <img src="/ui/empty-records.svg" width="146" height="105" alt="">
+          <h3>Aucune demande de crédit</h3>
+          <p>Après votre premier dépôt, vous pourrez suivre la réponse du conseiller ici.</p>
+        </div>
       }
-    </aside>
-  </div>
-}
-
-@if (tab() === 'notifications') {
-  <h1 class="solo">Notifications</h1>
-  @for (n of notifications(); track n.eventId) {
-    <article class="notif">
-      <time class="muted">{{ n.createdAt | date: 'd MMM yyyy, HH:mm' }}</time>
-      <p>{{ n.message }}</p>
-    </article>
-  } @empty {
-    <div class="empty"><h3>Aucune notification</h3><p>La décision du conseiller s’affichera ici.</p></div>
+    </section>
   }
-}
 
-@if (tab() === 'telegram') {
-  <h1 class="solo">Déposer depuis Telegram</h1>
-  @if (link()?.linked) {
-    <div class="linked">
-      <span class="status ACCEPTED">Compte associé</span>
-      <p>Depuis le {{ link()!.linkedAt | date: 'd MMMM yyyy à HH:mm' }}. Envoyez <b>/credit</b> au chatbot pour déposer une demande.</p>
-      <button class="btn refuse" (click)="unlink()">Dissocier le compte</button>
-    </div>
-  } @else {
-    <ol class="steps">
-      <li>
-        <h3>Obtenir un code</h3>
-        @if (linkCode(); as c) {
-          <p class="code">/start {{ c.code }}</p>
-          <p class="muted">Valable une seule fois, jusqu’à {{ c.expiresAt | date: 'HH:mm' }}.</p>
-          <button class="btn" (click)="copy('/start ' + c.code)">{{ copied() ? 'Commande copiée' : 'Copier la commande' }}</button>
-          <button class="btn" (click)="newCode()">Générer un autre code</button>
-        } @else {
-          <p class="muted">Il relie votre compte Telegram à votre compte E-Bank.</p>
-          <button class="btn primary" (click)="newCode()">Obtenir un code</button>
+  @if (tab() === 'notifications') {
+    <section aria-labelledby="notice-title" class="secondary-view">
+      <div class="page-intro">
+        <span class="intro-icon"><mat-icon fontSet="material-icons-outlined">notifications</mat-icon></span>
+        <h1 id="notice-title">Notifications</h1>
+      </div>
+      <div class="surface notice-list">
+        @for (notice of notifications(); track notice.eventId) {
+          <article class="notif">
+            <span class="notice-icon"><mat-icon fontSet="material-icons-outlined">mark_email_read</mat-icon></span>
+            <div><time>{{ notice.createdAt | date: 'd MMM yyyy, HH:mm' }}</time><p>{{ notice.message }}</p></div>
+          </article>
+        } @empty {
+          <div class="empty-state">
+            <img src="/ui/empty-records.svg" width="146" height="105" alt="">
+            <h3>Aucune notification</h3>
+            <p>La décision du conseiller apparaîtra dans cette boîte de réception.</p>
+          </div>
         }
-      </li>
-      <li [class.off]="!linkCode()">
-        <h3>L’envoyer au chatbot</h3>
-        <p class="muted">Collez la commande dans la conversation.</p>
-        @if (linkCode(); as c) { @if (c.botUsername) {
-          <a class="btn primary" [href]="'https://t.me/' + c.botUsername + '?start=' + c.code" target="_blank" rel="noopener">Ouvrir le chatbot</a>
-        } }
-      </li>
-      <li class="off">
-        <h3>Déposer une demande</h3>
-        <p class="muted">Envoyez /credit, répondez aux deux questions, puis confirmez.</p>
-      </li>
-    </ol>
+      </div>
+    </section>
   }
-}
 
-@if (flash(); as f) {
-  <div class="toast" role="alert" [class.err]="!f.ok">{{ f.text }} <button (click)="flash.set(null)">Fermer</button></div>
+  @if (tab() === 'telegram') {
+    <section aria-labelledby="telegram-title" class="secondary-view">
+      <div class="page-intro telegram-intro">
+        <span class="intro-icon"><mat-icon fontSet="material-icons-outlined">send</mat-icon></span>
+        <div><h1 id="telegram-title">Déposer depuis Telegram</h1><p>Utilisez le chatbot pour demander un crédit depuis votre téléphone.</p></div>
+      </div>
+
+      @if (link() === null) {
+        <div class="surface link-loading" role="status">
+          <p>Vérification de l’association…</p>
+          <mat-progress-bar mode="indeterminate" />
+        </div>
+      } @else if (link()?.linked) {
+        <div class="surface linked">
+          <span class="status ACCEPTED"><mat-icon fontSet="material-icons-outlined">verified_user</mat-icon>Compte associé</span>
+          <p>Associé le {{ link()!.linkedAt | date: 'd MMMM yyyy à HH:mm' }}. Dans Telegram, envoyez <code>/credit</code> pour commencer.</p>
+          <button matButton="outlined" (click)="unlink()"><mat-icon fontSet="material-icons-outlined">link_off</mat-icon>Dissocier le compte</button>
+        </div>
+      } @else {
+        <ol class="surface pairing-steps">
+          <li>
+            <h3>Obtenir un code</h3>
+            @if (linkCode(); as code) {
+              <p class="reference-box code">/start {{ code.code }}</p>
+              <p>Code à usage unique, valable jusqu’à {{ code.expiresAt | date: 'HH:mm' }}.</p>
+              <div class="pairing-actions">
+                <button matButton="outlined" (click)="copy('/start ' + code.code)"><mat-icon fontSet="material-icons-outlined">content_copy</mat-icon>{{ copied() ? 'Commande copiée' : 'Copier la commande' }}</button>
+                <button matButton (click)="newCode()">Générer un autre code</button>
+              </div>
+            } @else {
+              <p>Ce code associe votre compte Telegram à votre espace E-Bank.</p>
+              <button matButton="filled" (click)="newCode()">Obtenir un code</button>
+            }
+          </li>
+          <li>
+            <h3>Ouvrir la conversation</h3>
+            <p>Collez la commande dans la conversation avec le chatbot.</p>
+            @if (linkCode(); as code) {
+              @if (code.botUsername) {
+                <a matButton="outlined" [href]="'https://t.me/' + code.botUsername + '?start=' + code.code" target="_blank" rel="noopener"><mat-icon fontSet="material-icons-outlined">open_in_new</mat-icon>Ouvrir le chatbot</a>
+              }
+            }
+          </li>
+          <li><h3>Confirmer la demande</h3><p>Envoyez <code>/credit</code>, saisissez le montant et la durée, puis confirmez le récapitulatif.</p></li>
+        </ol>
+      }
+    </section>
+  }
+</div>
+
+@if (flash(); as message) {
+  <div class="toast" role="alert" [class.err]="!message.ok">
+    <mat-icon fontSet="material-icons-outlined">{{ message.ok ? 'check_circle' : 'error_outline' }}</mat-icon>
+    <span>{{ message.text }}</span>
+    <button matButton (click)="flash.set(null)">Fermer</button>
+  </div>
 }

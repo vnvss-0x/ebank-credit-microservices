@@ -1,6 +1,14 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatButtonModule } from '@angular/material/button';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatStepperModule } from '@angular/material/stepper';
 import { EbankApi } from '../core/api';
 import { auth } from '../core/auth';
 import { DossierTrack } from '../core/dossier-track';
@@ -12,7 +20,11 @@ type CreditDraft = { readonly key: string; readonly amount: number; readonly mon
 
 @Component({
   selector: 'app-client-space',
-  imports: [FormsModule, DatePipe, DecimalPipe, DossierTrack],
+  imports: [
+    FormsModule, DatePipe, DecimalPipe, DossierTrack,
+    MatBadgeModule, MatButtonModule, MatExpansionModule, MatFormFieldModule, MatIconModule,
+    MatInputModule, MatProgressBarModule, MatStepperModule,
+  ],
   templateUrl: './client-space.html',
   styleUrl: './client-space.css',
 })
