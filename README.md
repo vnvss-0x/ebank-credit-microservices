@@ -6,7 +6,7 @@ Submit credit requests from Angular or Telegram. Advisors review both channels i
 
 https://github.com/user-attachments/assets/479b23fd-74f6-469d-8c59-a678e1ef7888
 
-[Download the 2:36 demo](docs/demo/ebank-credit-demo.webm?raw=true) · [Browse all nine screenshots](docs/demo/screenshots/README.md)
+[Download the 2:36 demo](docs/demo/ebank-credit-demo.webm?raw=true) · [Browse allthe screenshots](docs/demo/screenshots/README.md)
 
 | Angular submission | Telegram confirmation |
 | --- | --- |
