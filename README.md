@@ -12,6 +12,12 @@ Clients can review their balances, submit a request in three steps, follow its s
 
 The recording shows live Angular and Telegram submissions, a cancelled Telegram draft, advisor decisions, role checks, notification deduplication after Kafka replay, and the audit journal. The notification service stays online throughout.
 
+## Demo screenshots
+
+[View all nine screenshots](docs/demo/screenshots/README.md), including the advisor decision, access checks, Kafka replay, and audit history.
+
+![Angular credit application with its submitted request reference](docs/demo/screenshots/01-angular-reference.png)
+
 ## Architecture
 
 | Component | Responsibility | Local port |
