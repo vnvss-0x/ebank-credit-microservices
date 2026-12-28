@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 272" role="img" aria-labelledby="title desc">
+  <title id="title">Submission and decision flow</title>
+  <desc id="desc">Client confirmation sends Angular REST or Telegram MCP to the credit service. The service saves a pending request, an advisor decides, and Kafka delivers the decision to notifications and audit.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#48617d"/></marker></defs>
+  <rect width="1000" height="272" fill="#fff"/>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #172e49; font-size: 16px; text-anchor: middle }
+    .name { font-weight: 650 } .small { font-size: 13px; fill: #465c73 }
+    .box { fill: #fff; stroke: #b8c8d8; stroke-width: 1.5 }
+    .core { fill: #edf5ff; stroke: #769cc8; stroke-width: 1.5 }
+    .line { fill: none; stroke: #48617d; stroke-width: 1.5; marker-end: url(#arrow) }
+    .guide { fill: none; stroke: #7790a9; stroke-width: 1.5; stroke-dasharray: 4 4 }
+  </style>
+  <rect class="box" x="20" y="27" width="183" height="57" rx="8"/>
+  <text class="name" x="111.5" y="52.5">Angular</text>
+  <text class="small" x="111.5" y="72.5">Review and confirm</text>
+  <rect class="box" x="20" y="119" width="183" height="57" rx="8"/>
+  <text class="name" x="111.5" y="144.5">Telegram</text>
+  <text class="small" x="111.5" y="164.5">Confirm bot summary</text>
+  <rect class="core" x="269" y="73" width="193" height="57" rx="8"/>
+  <text class="name" x="365.5" y="98.5">Credit request</text>
+  <text class="small" x="365.5" y="118.5">Pending with reference</text>
+  <rect class="box" x="517" y="73" width="183" height="57" rx="8"/>
+  <text class="name" x="608.5" y="98.5">Advisor decision</text>
+  <text class="small" x="608.5" y="118.5">Accept or reject</text>
+  <rect class="core" x="757" y="73" width="222" height="57" rx="8"/>
+  <text class="name" x="868" y="98.5">Kafka decision event</text>
+  <text class="small" x="868" y="118.5">Notification and audit</text>
+  <path class="line" d="M203 56h28v38h34"/>
+  <path class="line" d="M203 147h28v-32h34"/>
+  <text class="small" x="234" y="45">REST</text>
+  <text class="small" x="233" y="167">MCP</text>
+  <path class="line" d="M462 101h51"/>
+  <path class="line" d="M700 101h53"/>
+  <path class="guide" d="M111 176v40h124"/>
+  <text class="small" x="372" y="220">Cancelled Telegram draft creates no request</text>
+</svg>

@@ -2,6 +2,16 @@
 
 E-Bank Crédit is a distributed credit-request system for Anass Makhlouk. Clients use Angular or a linked Telegram account to submit a request. Advisors review both channels in one dashboard and decide with a reason. The credit service records the first decision and delivers it to the notification and audit services through Kafka.
 
+## Web workspaces
+
+Clients can review their balances, submit a request in three steps, follow its status, and link Telegram. Advisors can filter the request table by submission date, review a dossier in a side drawer, and search the audit journal by reference. The Angular frontend uses Angular Material, Angular CDK, and Material Icons.
+
+## Demo video
+
+[Watch the 2:36 demo (WebM)](docs/demo/ebank-credit-demo.webm?raw=true)
+
+The recording shows live Angular and Telegram submissions, a cancelled Telegram draft, advisor decisions, role checks, notification deduplication after Kafka replay, and the audit journal. The notification service stays online throughout.
+
 ## Architecture
 
 | Component | Responsibility | Local port |
@@ -20,130 +30,11 @@ E-Bank Crédit is a distributed credit-request system for Anass Makhlouk. Client
 | `ebank-common` | Shared JWT authorization and credit event contracts | — |
 | PostgreSQL and Kafka | Five service databases and a Kafka broker in KRaft mode | 5434, 19094 |
 
-```mermaid
-flowchart LR
-    User[Client or advisor] --> Web[Angular]
-    TG[Telegram] <-->|Bot API| Bot[Telegram bot service]
-    Web <-->|OIDC code and PKCE| KC[Keycloak]
-    Bot -->|OAuth client credentials| KC
-    Web -->|REST with bearer JWT| GW[Gateway]
-    GW --> Customer[Customer service]
-    GW --> Account[Account service]
-    GW --> Credit[Credit service]
-    GW --> Notice[Notification service]
-    GW --> Audit[Audit service]
-    Account -->|Customer lookup with bearer JWT| Customer
-    Bot -->|Private MCP Streamable HTTP| Credit
-    Bot -.->|Optional help| Groq[Groq]
-    Customer --> CustomerDb[(customer_db)]
-    Account --> AccountDb[(account_db)]
-    Credit --> CreditDb[(credit_db and outbox)]
-    Credit -->|Credit reference as Kafka key| Kafka[Kafka credit-events]
-    Kafka -->|CREDIT_DECIDED| Notice
-    Kafka -->|Both event types| Audit
-    Notice --> NoticeDb[(notification_db)]
-    Audit --> AuditDb[(audit_db)]
-    GW -.-> Eureka[Eureka]
-    Customer -.-> Eureka
-    Account -.-> Eureka
-    Credit -.-> Eureka
-    Notice -.-> Eureka
-    Audit -.-> Eureka
-    Bot -.-> Eureka
-    Config[Spring Cloud Config] --> Repo[config-repo]
-    Customer -.-> Config
-    Account -.-> Config
-    Credit -.-> Config
-    Notice -.-> Config
-    Audit -.-> Config
-    Bot -.-> Config
-```
+![Credit system architecture with Angular, Telegram, Keycloak, the gateway, the credit service and Kafka](docs/diagrams/architecture.svg)
 
-### Angular submission and advisor decision
+### Submission and decision flow
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant Web as Angular
-    participant KC as Keycloak
-    participant GW as API Gateway
-    participant Credit as Credit service
-    participant DB as Credit database
-    participant Kafka
-    participant Notice as Notification service
-    participant Audit as Audit service
-    actor Advisor
-
-    Client->>Web: Sign in
-    Web->>KC: OIDC authorization code with PKCE
-    KC-->>Web: CLIENT access token
-    Client->>Web: Enter amount and duration
-    Web-->>Client: Show the application summary
-    Client->>Web: Confirm
-    Web->>GW: POST /credit-requests with JWT and Idempotency-Key
-    GW->>Credit: Forward request
-    Credit->>DB: Commit PENDING request and outbox event
-    Credit-->>Web: 201 with unique reference
-    Credit->>Kafka: CREDIT_SUBMITTED keyed by reference
-    Kafka->>Audit: Record submission
-    Advisor->>Web: Sign in and review request
-    Web->>KC: OIDC authorization code with PKCE
-    KC-->>Web: ADVISOR access token
-    Web->>GW: PUT decision with accepted flag and reason
-    GW->>Credit: Forward advisor decision
-    Credit->>DB: Lock request and commit final decision with outbox event
-    Credit-->>Web: Return decision
-    Credit->>Kafka: CREDIT_DECIDED keyed by reference
-    par Client notification
-        Kafka->>Notice: Store decision once per eventId
-    and Audit trail
-        Kafka->>Audit: Store decision once per eventId
-    end
-```
-
-### Telegram submission via MCP
-
-```mermaid
-sequenceDiagram
-    actor Client
-    participant Web as Angular
-    participant KC as Keycloak
-    participant GW as API Gateway
-    participant Bot as Telegram bot service
-    participant MCP as Credit service REST and MCP
-    participant DB as Credit database
-    participant Kafka
-    participant Audit as Audit service
-    participant Notice as Notification service
-
-    Web->>KC: Sign in with OIDC
-    Client->>Web: Generate Telegram pairing code
-    Web->>GW: POST /telegram-link/code with CLIENT token
-    GW->>MCP: Forward to credit REST controller
-    MCP-->>Client: Return code through gateway and Angular
-    Client->>Bot: /start with one-time code
-    Bot->>KC: Obtain TELEGRAM_BOT service token
-    Bot->>MCP: linkTelegramAccount
-    MCP->>DB: Consume code and bind Telegram identity
-    Client->>Bot: /credit
-    Bot->>MCP: getLinkedCustomer
-    Bot-->>Client: Collect amount and duration, then show summary
-    alt Client clicks Confirm
-        Client->>Bot: Confirm the displayed draft
-        Bot->>MCP: submitCreditRequest with confirmation ID and link session
-        MCP->>DB: Commit PENDING request and outbox event
-        MCP-->>Bot: Reference and status
-        Bot-->>Client: Return reference
-        MCP->>Kafka: CREDIT_SUBMITTED keyed by reference
-        Kafka->>Audit: Record submission
-        Note over MCP,Notice: Advisor decides later through the same REST API
-        MCP->>Kafka: CREDIT_DECIDED keyed by reference
-        Kafka->>Audit: Record decision
-        Kafka->>Notice: Store client notification
-    else Client cancels, interrupts or lets the draft expire
-        Note over Bot,DB: The draft stays in bot memory. No credit request is written.
-    end
-```
+![Angular and Telegram confirmations follow the same request, decision and notification flow](docs/diagrams/credit-flow.svg)
 
 ## Local launch
 
@@ -243,12 +134,3 @@ Run `mvn -B -ntp verify` from the root and `npm ci && npm run build` from `front
 - `backend-ci.yml` builds and tests the Maven reactor with JDK 21 and a Maven cache on pushes and pull requests to `main`.
 - `frontend-ci.yml` runs `npm ci` and builds Angular with Node 24 and an npm cache on pushes and pull requests to `main`.
 - `docker-publish.yml` validates Docker Compose and the Keycloak realm on pushes to `main` and on manual dispatch. Registry publishing and cloud deployment can be configured separately.
-
-## Demo screenshots
-
-| Capture | Placeholder |
-| --- | --- |
-| Angular confirmation and issued reference | To capture during the demo |
-| Telegram pairing, summary and returned reference | To capture during the demo |
-| Advisor dashboard with dates and both channels | To capture during the demo |
-| Client notification and advisor audit trail | To capture during the demo |
