@@ -3,16 +3,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, forkJoin, switchMap, timer } from 'rxjs';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { EbankApi, Period } from '../core/api';
 import { Flash, errorText } from '../core/error';
 import { History } from '../core/history';
-import { AuditEntry, CHANNEL_LABEL, CreditRequest, CreditStats, CreditStatus, STATUS_LABEL } from '../core/models';
+import { AuditEntry, CHANNEL_LABEL, Channel, CreditRequest, CreditStats, CreditStatus, STATUS_LABEL } from '../core/models';
 
 type Tab = 'dashboard' | 'audit';
 
 @Component({
   selector: 'app-advisor-space',
-  imports: [FormsModule, DatePipe, DecimalPipe, History],
+  imports: [
+    FormsModule, DatePipe, DecimalPipe, History,
+    MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule,
+    MatSidenavModule, MatTableModule, MatTooltipModule,
+  ],
   templateUrl: './advisor-space.html',
   styleUrl: './advisor-space.css',
 })
@@ -20,8 +32,8 @@ export class AdvisorSpace {
   private readonly api = inject(EbankApi);
   private readonly periodsToLoad = new Subject<Period>();
   readonly deciding = signal(false);
-  STATUS_LABEL = STATUS_LABEL;
-  CHANNEL_LABEL = CHANNEL_LABEL;
+  readonly statusLabel = (status: CreditStatus) => STATUS_LABEL[status];
+  readonly channelLabel = (channel: Channel) => CHANNEL_LABEL[channel];
   periods = [{ label: 'Toutes les dates', days: 0 }, { label: 'Aujourd’hui', days: 1 }, { label: '7 jours', days: 7 }, { label: '30 jours', days: 30 }];
   reasons = ['Revenus réguliers, dossier complet', 'Endettement trop élevé', 'Pièces manquantes'];
 
