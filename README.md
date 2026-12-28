@@ -8,7 +8,9 @@ Clients can review their balances, submit a request in three steps, follow its s
 
 ## Demo video
 
-[Watch the 2:36 demo (WebM)](docs/demo/ebank-credit-demo.webm?raw=true)
+https://github.com/user-attachments/assets/479b23fd-74f6-469d-8c59-a678e1ef7888
+
+[Download the 2:36 demo (WebM)](docs/demo/ebank-credit-demo.webm?raw=true)
 
 The recording shows live Angular and Telegram submissions, a cancelled Telegram draft, advisor decisions, role checks, notification deduplication after Kafka replay, and the audit journal. The notification service stays online throughout.
 
