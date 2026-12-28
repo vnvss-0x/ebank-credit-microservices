@@ -1,0 +1,27 @@
+<header class="command-bar">
+  <div class="container command-inner">
+    <div class="identity">
+      <img src="/ui/brand-mark.svg" width="40" height="40" alt="">
+      <div><strong>E-Bank Crédit</strong><span>{{ advisor ? 'Espace conseiller' : 'Espace client' }}</span></div>
+    </div>
+    <div class="session">
+      <span class="avatar" aria-hidden="true"><mat-icon fontSet="material-icons-outlined">person</mat-icon></span>
+      <span class="who"><b>{{ auth.name }}</b></span>
+      <button matButton="outlined" class="logout" aria-label="Déconnexion" (click)="auth.logout()">
+        <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+  @if (advisor) { <app-advisor-space /> }
+  @else if (client) { <app-client-space /> }
+  @else {
+    <section class="container empty-state no-access">
+      <img src="/ui/empty-records.svg" width="150" height="108" alt="">
+      <h1>Accès bancaire indisponible</h1>
+      <p>Votre compte ne dispose pas encore d’un accès à cet espace.</p>
+    </section>
+  }
+</main>

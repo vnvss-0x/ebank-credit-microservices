@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="480" viewBox="0 0 660 480" fill="none">
+  <defs>
+    <pattern id="mesh" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#86bdf2" stroke-opacity=".18"/>
+    </pattern>
+    <linearGradient id="plate" x1="144" y1="82" x2="535" y2="389" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2e73d5"/><stop offset="1" stop-color="#17396a"/>
+    </linearGradient>
+    <linearGradient id="light" x1="220" y1="60" x2="475" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e9f5ff"/><stop offset="1" stop-color="#76b5fb"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 80h616v356H22z" fill="url(#mesh)"/>
+  <g stroke="#72aff2" stroke-opacity=".47">
+    <path d="m50 378 279-158 279 158M52 426l276-158 280 158M143 426l186-105 187 105M84 327l180 106m315-106L399 433"/>
+    <circle cx="329" cy="254" r="181" stroke-dasharray="3 9"/>
+    <circle cx="329" cy="254" r="135"/>
+  </g>
+  <path d="m154 255 175-100 174 100-174 101z" fill="#173257" stroke="#78b6fb"/>
+  <path d="M154 255v27l175 101 174-101v-27L329 356z" fill="#132b50" stroke="#78b6fb"/>
+  <path d="m204 215 125-72 125 72-125 73z" fill="url(#plate)" stroke="#a6d3ff"/>
+  <path d="M204 215v36l125 72 125-72v-36l-125 73z" fill="#214b85" stroke="#a6d3ff"/>
+  <path d="m246 166 83-48 83 48-83 48z" fill="url(#light)" stroke="#e0f0ff"/>
+  <path d="M246 166v45l83 48 83-48v-45l-83 48z" fill="#538cd0" stroke="#e0f0ff"/>
+  <path d="m303 169 18 10 36-27" stroke="#173e72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#ffd78d" stroke-width="2">
+    <path d="M124 155h33m-16-16v32M522 180h19m-10-10v20M510 329h26m-13-13v26"/>
+    <circle cx="191" cy="95" r="4" fill="#ffd78d"/><circle cx="452" cy="106" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+:host { display: block; min-height: 100dvh; }
+.command-bar { border-bottom: 1px solid var(--line); background: #fff; }
+.command-inner, .identity, .session { display: flex; align-items: center; }
+.command-inner { min-height: 73px; justify-content: space-between; gap: 14px; }
+.identity { gap: 11px; min-width: 0; }
+.identity img { flex: none; border-radius: 11px; }
+.identity strong, .identity span { display: block; }
+.identity strong { font: 800 1.06rem/1.25 var(--display); letter-spacing: -.035em; }
+.identity span { color: var(--muted); font-size: .77rem; }
+.session { gap: 11px; }
+.who { max-width: min(36vw, 240px); overflow-wrap: anywhere; font-size: .86rem; line-height: 1.2; }
+.avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--soft-blue); color: var(--brand); }
+.logout { margin-inline-start: 4px; }
+.no-access { margin-block: 40px; }
+@media (max-width: 570px) {
+  .command-inner { min-height: 61px; }
+  .identity img { width: 33px; height: 33px; }
+  .identity strong { font-size: .95rem; }
+  .identity, .session { gap: 7px; }
+  .avatar { display: none; }
+  .logout { min-width: 40px; padding-inline: 9px; }
+  .logout span { display: none; }
+  .logout mat-icon { margin: 0; }
+}
